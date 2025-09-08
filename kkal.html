@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amplop Lucu</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            position: relative;
+            width: 300px;
+            height: 200px;
+        }
+
+        .envelope {
+            width: 300px;
+            height: 200px;
+            background: linear-gradient(45deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .envelope:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .envelope-flap {
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 100px solid #ff6b9d;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: all 0.5s ease;
+            transform-origin: bottom;
+        }
+
+        .envelope.opened .envelope-flap {
+            transform: rotateX(180deg);
+            border-top-color: #ff8fab;
+        }
+
+        .envelope-body {
+            width: 300px;
+            height: 100px;
+            background: linear-gradient(45deg, #ff9a9e 0%, #fecfef 100%);
+            position: absolute;
+            bottom: 0;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .heart {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 30px;
+            color: #ff6b9d;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .letter {
+            width: 250px;
+            height: 300px;
+            background: #fff;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, 20px);
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 20px;
+            box-sizing: border-box;
+            opacity: 0;
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10;
+            overflow-y: auto;
+        }
+
+        .letter.show {
+            opacity: 1;
+            transform: translate(-50%, -60%);
+        }
+
+        .letter-header {
+            text-align: center;
+            color: #ff6b9d;
+            font-size: 24px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .letter-content {
+            color: #333;
+            line-height: 1.6;
+            font-size: 16px;
+            text-align: justify;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #ff6b9d;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: #ffeef0;
+        }
+
+        .sparkles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .sparkle {
+            position: absolute;
+            color: #ffd700;
+            font-size: 16px;
+            animation: sparkle 2s infinite;
+            opacity: 0;
+        }
+
+        @keyframes sparkle {
+            0% { opacity: 0; transform: scale(0) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1) rotate(180deg); }
+            100% { opacity: 0; transform: scale(0) rotate(360deg); }
+        }
+
+        .instruction {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        .open-btn {
+            background: #ff6b9d;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .open-btn:hover {
+            background: #ff8fab;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="instruction">
+            <button class="open-btn" onclick="openEnvelope()">Open it</button>
+        </div>
+        
+        <div class="envelope" id="envelope" onclick="openEnvelope()">
+            <div class="envelope-flap"></div>
+            <div class="envelope-body"></div>
+            <div class="heart">❄️</div>
+        </div>
+
+        <div class="letter" id="letter">
+            <button class="close-btn" onclick="closeLetter()">×</button>
+            <div class="letter-header">✉️Hei, mas Aldi Bisa!🦈</div>
+            <div class="letter-content">
+            <p>Halo Mas Aldi, sebenernya aku lagi agak senggang sih, gabut aja baru masuk ke materi ini jadi iseng bikin sm caren. Semangaat yaa! Aku tahu tugasmu emang lg ngga ngotak yaa, tapi aku yakin banget kamu bisa nyelesaiin ini dengan tuntas kok. Apalagi semua ini juga bagian dari jawaban doa kamu, karena kamu ga pernah pengen nganggur. Ini hasil dari “aamiin” kamu sendiri, klo uda dititipin ini berati km mampu.</p>
+
+            <p>Makasih ya udah cerita dan ngeluh ke aku. Aku ga akan bosen dengernya, sama kayak Mas Aldi juga ga pernah bosen dengerin aku. Kalau lagi capek, jangan lupa istirahat dulu, makan atau minum favorit kamu biar mood balik lagi.</p>
+
+            <p>Ingat, kamu tuh udah jadi orang keren🌟. Jangan pernah bosen jadi orang keren, dan tetap semangatt terus! Kadang kita suka lupa kalau istirahat juga bagian dari produktif, jadi jangan terlalu keras sama diri sendiri. Hidup ini bukan cuma soal ngejar selesai, tapi juga soal nikmatin prosesnya. Jadi, tarik napas dulu, pelan-pelan, kamu pasti bisa. Semangat hiu 🦈</p>
+        </div>       
+                <p style="text-align: center; margin-top: 20px; color: #ff6b9d; font-style: italic;">
+                    "Labubu & Caren"
+                </p>
+            </div>
+        </div>
+
+        <div class="sparkles" id="sparkles"></div>
+    </div>
+
+    <script>
+        let envelopeOpened = false;
+
+        function openEnvelope() {
+            if (!envelopeOpened) {
+                const envelope = document.getElementById('envelope');
+                const letter = document.getElementById('letter');
+                
+                envelope.classList.add('opened');
+                
+                setTimeout(() => {
+                    letter.classList.add('show');
+                    createSparkles();
+                }, 500);
+                
+                envelopeOpened = true;
+            }
+        }
+
+        function closeLetter() {
+            const envelope = document.getElementById('envelope');
+            const letter = document.getElementById('letter');
+            
+            letter.classList.remove('show');
+            
+            setTimeout(() => {
+                envelope.classList.remove('opened');
+                envelopeOpened = false;
+            }, 300);
+        }
+
+        function createSparkles() {
+            const sparklesContainer = document.getElementById('sparkles');
+            const sparkleSymbols = ['✨', '⭐', '💫', '🌟'];
+            
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle';
+                    sparkle.textContent = sparkleSymbols[Math.floor(Math.random() * sparkleSymbols.length)];
+                    sparkle.style.left = Math.random() * 100 + '%';
+                    sparkle.style.top = Math.random() * 100 + '%';
+                    sparkle.style.animationDelay = Math.random() * 2 + 's';
+                    
+                    sparklesContainer.appendChild(sparkle);
+                    
+                    setTimeout(() => {
+                        if (sparkle.parentNode) {
+                            sparkle.parentNode.removeChild(sparkle);
+                        }
+                    }, 3000);
+                }, i * 100);
+            }
+        }
+
+        // Prevent right-click context menu for cleaner experience
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+    </script>
+</body>
+</html>
