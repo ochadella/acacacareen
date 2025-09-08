@@ -196,6 +196,11 @@
     </style>
 </head>
 <body>
+    <!-- 🎵 Tambahan audio -->
+    <audio id="bg-music" loop>
+        <source src="aldi.mp3" type="audio/mpeg">
+    </audio>
+
     <div class="container">
         <div class="instruction">
             <button class="open-btn" onclick="openEnvelope()">Open it</button>
@@ -239,6 +244,7 @@
                 setTimeout(() => {
                     letter.classList.add('show');
                     createSparkles();
+                    document.getElementById('bg-music').play(); // 🔊 Musik mulai
                 }, 500);
                 
                 envelopeOpened = true;
